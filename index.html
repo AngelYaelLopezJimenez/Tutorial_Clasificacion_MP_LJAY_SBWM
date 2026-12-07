@@ -668,7 +668,7 @@
 </tr>
 <tr>
 <td>FECHA DE ENTREGA</td>
-<td> 7 de diciembre de 2026</td>
+<td>07 de diciembre de 2026</td>
 </tr>
 </table><small>Material didáctico elaborado con Python y Scikit-learn</small>
 </div>
@@ -758,7 +758,7 @@
 <p>El problema no consiste en clasificar directamente una fotografía mediante una red neuronal: el conjunto
                 ya contiene variables numéricas extraídas previamente de imágenes mediante técnicas de visión por
                 computadora [1,2].</p>
-<h3 id="s32">3.2. Objetivo</h3>
+<div class="call nota"><b>Auditoría de procedencia de variables</b><p>Según la descripción del conjunto Rice [1,2], las siete variables predictoras son medidas geométricas y morfológicas calculadas a partir de las imágenes; ninguna se define mediante la etiqueta Class. El código excluye Class de X. Esta revisión documental y del código reduce la preocupación por fuga directa de la etiqueta, pero no descarta otras fuentes de fuga ni verifica independientemente el proceso original de extracción de características.</p></div><h3 id="s32">3.2. Objetivo</h3>
 <p>Construir y evaluar un clasificador binario que, a partir de siete características morfológicas de un
                 grano, estime la probabilidad de que sea Cammeo y decida su variedad, comparando dos métodos (regresión
                 logística y Naive Bayes gaussiano) tanto por su capacidad de clasificar como por la calidad de sus
@@ -766,7 +766,7 @@
                 prueba, son:</p>
 <ol>
 <li>exactitud ≥ 0.90 y AUC ≥ 0.95;</li>
-<li>brecha de AUC entre entrenamiento y prueba ≤ 0.05 (ausencia de señales de sobreajuste; criterio
+<li>brecha de AUC entre entrenamiento y prueba ≤ 0.05 (sin señales importantes en esta comparación; criterio
                     heurístico);</li>
 <li>probabilidades evaluadas con Brier, log-loss y diagrama de confiabilidad, para decidir si requieren
                     recalibración.</li>
@@ -1481,7 +1481,7 @@ Esta matriz mezcla las dos variedades y, por sí sola, no demuestra que se incum
                     (<code>scipy.stats.mannwhitneyu</code>) es una alternativa no paramétrica, pero contrasta dominancia
                     estocástica y no medias, por lo que cambia la hipótesis nula.</li>
 </ol>
-<div class="code">
+<div class="call nota"><b>Supuesto de independencia</b><p>La independencia entre granos se adopta como supuesto. Si varios granos proceden de la misma imagen, planta o lote, pueden estar correlacionados. Esto puede afectar las pruebas de hipótesis, los intervalos de confianza, la validación cruzada y el bootstrap a nivel de grano. El archivo no contiene identificadores de agrupación; no se puede verificar esta independencia ni aplicar una partición o remuestreo por grupos con los datos disponibles.</p></div><div class="code">
 <pre><code>from scipy.stats import levene    # importa la prueba de igualdad de varianzas entre grupos
 
 ALFA = 0.05                       # EDITABLE: nivel de significancia estadística
@@ -1799,8 +1799,8 @@ pd.DataFrame(filas_nb).set_index("Modelo").round(4)</code></pre>
                     en entrenamiento).</figcaption>
 </figure>
 <div class="call res"><b>Resultado observado (verificación en entrenamiento)</b><ul>
-<li><b>Correlaciones por variedad:</b> Al condicionar por clase, algunas asociaciones bajan respecto a la matriz global (por ejemplo, <code>Area</code> vs. <code>Major_Axis_Length</code> pasa de 0.90 a 0.78 en Cammeo y 0.74 en Osmancik), confirmando que parte de la correlación marginal provenía de la diferencia entre variedades. Sin embargo, persisten dependencias lineales muy altas dentro de cada clase entre las medidas de tamaño (<code>Area</code> y <code>Convex_Area</code> con 1.00; <code>Perimeter</code> con <code>Area</code>, <code>Convex_Area</code> y <code>Major_Axis_Length</code> entre 0.90 y 0.94), así como una relación inversa entre <code>Minor_Axis_Length</code> y <code>Eccentricity</code> (−0.66 y −0.71), mientras <code>Extent</code> sigue casi incorrelacionada (−0.18 a 0.14). Esto respalda la hipótesis de que se viola la independencia condicional y se produce doble conteo de evidencia en Naive Bayes.</li>
-<li><b>Escala y <code>var_smoothing</code>:</b> Estandarizar los datos antes de <code>GaussianNB</code> (o reducir <code>var_smoothing</code> a <code>1e-12</code>) mejora el AUC en validación cruzada de 0.9683 a 0.9754 y reduce el log-loss de 0.4936 a 0.4499, al evitar que el suavizado dominado por la varianza de <code>Area</code> distorsione a <code>Eccentricity</code>. No obstante, el log-loss sigue muy por encima del de la regresión logística, lo que confirma que la sobreconfianza no se debe solo a la escala, sino también a la dependencia dentro de cada variedad.</li>
+<li><b>Correlaciones por variedad: </b>Las matrices de entrenamiento muestran correlaciones dentro de ambas variedades: Area y Convex_Area (1.00 al redondear), Perimeter y Area (0.93 en Cammeo, 0.92 en Osmancik), y Minor_Axis_Length y Eccentricity (−0.66 y −0.71). Esta evidencia de dependencia lineal dentro de clase contradice el supuesto de independencia condicional. El posible doble conteo de evidencia y su contribución a la sobreconfianza residual son hipótesis explicativas, no relaciones causales demostradas por estas matrices.</li>
+<li><b>Escala y suavizado: </b>En validación cruzada de entrenamiento, estandarizar GaussianNB aumenta el AUC de 0.9683 a 0.9754 y reduce el log-loss de 0.4936 a 0.4499. Reducir var_smoothing a 1e-12 sin escalar obtiene AUC 0.9754 y log-loss 0.4502. Con var_smoothing=1e-3 sin escalar, el log-loss baja a 0.3622, pero el AUC cae a 0.9488: mejorar la calidad global de las probabilidades no implica mejorar la discriminación. Estos resultados muestran sensibilidad al escalado y al suavizado, pero no aíslan la causa de la sobreconfianza residual.</li>
 </ul></div>
 </section>
 <section id="p5">
@@ -1992,7 +1992,7 @@ for nombre, p in probs.items():
 <th>Cómo tratarlo</th>
 </tr>
 <tr>
-<td>A. Sin señales de sobreajuste</td>
+<td>A. Sin señales importantes en esta comparación</td>
 <td>AUC train ≈ CV ≈ test, todos altos.</td>
 <td>En esta partición las variables parecen separar las clases; una brecha pequeña no descarta
                             fuga, cambio de distribución ni otros problemas de generalización.</td>
@@ -2007,7 +2007,7 @@ for nombre, p in probs.items():
                             el modelo, más datos, validación cruzada.</td>
 </tr>
 <tr>
-<td>C. Fuga de información</td>
+<td>C. Sospecha de fuga de información</td>
 <td>AUC ≈ 1.00 en todo, sospechosamente perfecto.</td>
 <td>Alguna variable “delata” la etiqueta o el preprocesamiento vio la prueba.</td>
 <td>Revisar variables derivadas de la etiqueta y duplicados entre train/test; ajustar escalador
@@ -2063,7 +2063,7 @@ for nombre, modelo in modelos.items():
     elif brecha &gt; 0.05:
         diagnostico = "B. Posible sobreajuste"
     else:
-        diagnostico = "A. Generaliza bien"
+        diagnostico = "A. Sin señales importantes en esta comparación"
 
     filas.append({
         "Modelo": nombre,
@@ -2086,7 +2086,7 @@ diag.round(4)</code></pre>
                     brecha y el escenario asignado.</figcaption>
 </figure>
 <div class="code">
-<pre><code># Curvas ROC de entrenamiento (línea punteada) y prueba (línea continua): si casi se superponen, no hay sobreajuste.
+<pre><code># Curvas ROC de entrenamiento (línea punteada) y prueba (línea continua): si casi se superponen, la brecha es pequeña; esto no descarta sobreajuste ni fuga.
 fig, ax = plt.subplots(figsize=(5.5, 5))
 for (nombre, modelo), color in zip(modelos.items(), ["#4C72B0", "#DD8452"]):
     for conjunto, Xc, yc, estilo in [("train", X_train, y_train, "--"), ("test", X_test, y_test, "-")]:
@@ -2117,7 +2117,7 @@ plt.show()</code></pre>
 </div>
 <div class="call nota"><b>Cómo leerlo</b>
 <p>Si el AUC de entrenamiento y el de prueba son muy parecidos y la desviación en validación cruzada es
-                    pequeña, no hay señales de sobreajuste (aunque esto no lo descarta por completo). Si la brecha fuera
+                    pequeña, no se observan señales importantes en esta comparación; esto no descarta sobreajuste ni fuga. Si la brecha fuera
                     grande, aplica las acciones del escenario B.</p>
 <p>Esta comparación entre entrenamiento y prueba se obtiene sobre una única partición estratificada (70 % / 30 %) y sirve únicamente como diagnóstico inicial de sobreajuste; la estabilidad del AUC entre distintas particiones (validación cruzada repetida 5 × 10) y la incertidumbre de las diferencias pareadas entre modelos (intervalos bootstrap de 95 %) se cuantifican en el Paso 8.2, sin asumir superioridad universal a partir de una sola división.</p>
 </div>
@@ -2413,7 +2413,7 @@ tabla</code></pre>
 <div class="code">
 <pre><code>def graficar_confiabilidad(ax, probs, y_real, n_bins=10, titulo="Diagrama de confiabilidad"):
     # n_bins: número de grupos en que se dividen las predicciones ([EDITABLE] al llamar la función)
-    ax.plot([0, 1], [0, 1], "k--", label="Calibración perfecta")         # diagonal: predicho = observado
+    ax.plot([0, 1], [0, 1], "k--", label="Referencia ideal")         # diagonal ideal; no demuestra calibración poblacional
     for nombre, p in probs.items():
         frac, prob_media = calibration_curve(
             y_real, p,
@@ -2448,12 +2448,7 @@ plt.show()</code></pre>
                     resume un grupo de observaciones (del orden de 114 granos por grupo), no un caso individual, y tiene
                     incertidumbre por el tamaño del grupo.</p>
 </div>
-<p><b>Conteos, intervalos y sensibilidad a <code>n_bins</code>.</b> La cercanía visual a la diagonal depende
-                del número de grupos y de su tamaño, por lo que el diagrama se complementa con los conteos por grupo y
-                un intervalo de Wilson de 95 % para la fracción real. Criterio fijado de antemano: las probabilidades se
-                consideran <i>compatibles con la calibración</i> en esta muestra si la diagonal cae dentro del intervalo
-                de cada grupo y la conclusión se mantiene con 5, 10 y 15 grupos; en caso contrario se reporta evidencia
-                de descalibración. Es evidencia muestral de una partición y no certifica calibración perfecta.</p>
+<p>Conteos, intervalos y sensibilidad a n_bins. Criterio operativo para esta revisión: se exige que la probabilidad media predicha de cada grupo esté dentro del intervalo individual de Wilson del 95 % de la fracción observada, en las tres configuraciones de 5, 10 y 15 grupos. Si no se cumple, se reportan las discrepancias muestrales, sin concluir descalibración poblacional a partir de una sola discrepancia. Es una regla descriptiva estricta, no una prueba simultánea ni una certificación de calibración perfecta. Para una futura evaluación confirmatoria, debe fijarse antes de examinar la prueba; en esta revisión no se acredita que haya sido preespecificada antes de la primera inspección.</p>
 <div class="code"><pre><code>def tabla_confiabilidad(y_real, p, n_bins):
     # Conteos e intervalo por grupo, con los mismos cuantiles que calibration_curve(strategy="quantile").
     bordes = np.quantile(p, np.linspace(0, 1, n_bins + 1))
@@ -2701,7 +2696,7 @@ for nombre, modelo in modelos.items():
                             aquí la captura</small></span></div>
 <figcaption>Figura 32: Captura: AUC en validación cruzada repetida (solo entrenamiento).</figcaption>
 </figure>
-<div class="call res"><b>Resultado observado</b><p>A lo largo de los 50 pliegues (5 pliegues × 10 repeticiones), ambos clasificadores mantienen un desempeño alto y estable: <b>Regresión logística</b> obtiene AUC = 0.9790 ± 0.0045 (rango [0.9679, 0.9873]) y <b>Naive Bayes</b> obtiene AUC = 0.9684 ± 0.0058 (rango [0.9512, 0.9800]). Incluso en el pliegue más desfavorable ambos superan 0.95, lo que confirma que la alta discriminación no depende de una partición afortunada y respalda la evidencia contra el sobreajuste.</p></div>
+<div class="call res"><b>Resultado observado</b><p>A lo largo de los 50 pliegues (5 pliegues × 10 repeticiones), ambos clasificadores mantienen un desempeño alto y estable: <b>Regresión logística</b> obtiene AUC = 0.9790 ± 0.0045 (rango [0.9679, 0.9873]) y <b>Naive Bayes</b> obtiene AUC = 0.9684 ± 0.0058 (rango [0.9512, 0.9800]). Incluso en el pliegue más desfavorable ambos superan 0.95, lo que aporta evidencia de estabilidad en las particiones evaluadas, sin descartar sobreajuste ni fuga.</p></div>
 <p><b>Bootstrap pareado.</b> Cada réplica remuestrea los mismos granos de prueba para ambos candidatos. Una
                 diferencia positiva en AUC, o negativa en Brier y log-loss, favorece al primer candidato. Si el
                 intervalo de 95 % incluye 0, la diferencia no se distingue de cero en esta muestra; no se afirma
@@ -2862,7 +2857,7 @@ pd.DataFrame(filas_bs).round(4)</code></pre>
 <td>AUC train / CV / test</td>
 <td>0.9793 / 0.9790 / 0.9785</td>
 <td>0.9683 / 0.9683 / 0.9669</td>
-<td>Sin señales de sobreajuste (escenario A).</td>
+<td>Sin señales importantes en esta comparación (escenario A).</td>
 </tr>
 <tr>
 <td>Brier / log-loss</td>
@@ -2901,7 +2896,7 @@ pd.DataFrame(filas_bs).round(4)</code></pre>
                 cercana a 0.98 solo alrededor de 75 %. Ejemplos de la Tabla de probabilidades: asigna 0.7875 a un
                 Osmancik (grano 1) y 0.0194 a un Cammeo (grano 4), mientras que la regresión logística asigna 0.0724 y
                 0.1811.</p>
-<li><b>Explicación probable.</b> Hipótesis verificada en el Paso 4: las variables de tamaño están fuertemente correlacionadas en el conjunto de entrenamiento (0.90 a 1.00) y esa dependencia persiste dentro de cada variedad en entrenamiento (entre 0.90 y 1.00 para <code>Area</code>, <code>Convex_Area</code> y <code>Perimeter</code>), lo que viola el supuesto de independencia condicional de Naive Bayes y hace que la suma de log-verosimilitudes cuente varias veces la misma evidencia [22]. Sin embargo, no toda la diferencia se debe a la dependencia condicional: al estandarizar las variables antes de <code>GaussianNB</code> (o reducir <code>var_smoothing</code> a <code>1e-12</code>), el AUC en validación cruzada sube de 0.9683 a 0.9754 y el log-loss baja de 0.4936 a 0.4499, confirmando que la diferencia de escalas combinada con <code>var_smoothing</code> explica una fracción adicional del desajuste inicial, aunque persiste la sobreconfianza residual por la colinealidad intra-clase.</li>
+<li><b>Explicación probable. </b>En el Paso 4 se verificó que la dependencia lineal persiste dentro de cada variedad. El posible doble conteo de evidencia es consistente con las probabilidades extremas de Naive Bayes [22], pero no demuestra que la dependencia cause la sobreconfianza residual. La comparación en validación cruzada también muestra sensibilidad a la escala y al suavizado de varianzas: En validación cruzada de entrenamiento, estandarizar GaussianNB aumenta el AUC de 0.9683 a 0.9754 y reduce el log-loss de 0.4936 a 0.4499. Reducir var_smoothing a 1e-12 sin escalar obtiene AUC 0.9754 y log-loss 0.4502. Con var_smoothing=1e-3 sin escalar, el log-loss baja a 0.3622, pero el AUC cae a 0.9488: mejorar la calidad global de las probabilidades no implica mejorar la discriminación. Estos resultados muestran sensibilidad al escalado y al suavizado, pero no aíslan la causa de la sobreconfianza residual.</li>
 <h3>Errores, limitaciones y aspectos relevantes</h3>
 <p><b>Errores.</b> Se concentran en los granos donde las variedades se parecen (traslape de Extent,
                 Eccentricity y Minor_Axis_Length). El log-loss de Naive Bayes está dominado por unos pocos errores
@@ -2988,7 +2983,7 @@ pd.DataFrame(filas_bs).round(4)</code></pre>
 <li>Solo dos modelos con supuestos fuertes: frontera lineal en el logit en la regresión logística e, en
                     Naive Bayes, independencia condicional y densidades normales (con frontera de decisión cuadrática).
                 </li>
-</ul>
+<li>La independencia entre granos se adopta como supuesto. Si varios granos proceden de la misma imagen, planta o lote, pueden estar correlacionados. Esto puede afectar las pruebas de hipótesis, los intervalos de confianza, la validación cruzada y el bootstrap a nivel de grano. El archivo no contiene identificadores de agrupación; no se puede verificar esta independencia ni aplicar una partición o remuestreo por grupos con los datos disponibles.</li></ul>
 <h3>Mejoras propuestas y su justificación técnica</h3>
 <div class="tw">
 <table>
@@ -3024,8 +3019,7 @@ pd.DataFrame(filas_bs).round(4)</code></pre>
 <tr>
 <td>Usar Naive Bayes solo recalibrado, o sustituir las densidades normales por estimaciones no
                             paramétricas</td>
-<td>Su log-loss baja de 0.5149 a 0.2558 al recalibrarlo, lo que confirma que el problema está en
-                            las probabilidades y no en el orden.</td>
+<td>Su log-loss baja de 0.5149 a 0.2558 al recalibrarlo; mejora la calidad probabilística en esta muestra, sin demostrar que el orden se conserve exactamente.</td>
 </tr>
 <tr>
 <td>Ampliar los datos (otras cosechas, cámaras y variedades)</td>
